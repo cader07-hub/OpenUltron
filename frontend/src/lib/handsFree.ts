@@ -35,3 +35,11 @@ export function transcriptStandbyHint(autoListen: boolean, wakeWord: boolean): s
   }
   return 'Press Space, tap the core, or enable Hands-free to speak. You can also type below.';
 }
+
+/**
+ * Opening the HUD at `/ultron#listen` (a keyboard key, a Shortcut, the macOS launcher)
+ * asks it to listen right away. A hash, so an open HUD hears it without reloading.
+ */
+export function isListenRequest(hash: string): boolean {
+  return hash === '#listen';
+}

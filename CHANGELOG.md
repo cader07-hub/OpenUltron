@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+**Microphone key on a Mac.** `scripts/macos/ultron-key.sh install` lets the F5 microphone
+key open Ultron, already listening, with Karabiner-Elements. Opening the HUD at
+`/ultron#listen` does the same from any shortcut.
+
 **Accessibility: ADHD mode.** Settings, then **Accessibility**. Ultron answers with
 the next step first, in a few short sentences, one step at a time. Off by default.
 The switch is kept on the PC, so it also applies to the desktop voice and Telegram.

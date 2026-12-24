@@ -8,7 +8,7 @@ import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isBargeIn, isPastEcho } from '../lib/echo';
 import { checkNoAudio, checkOwnerPcm, ignoredNote, isIgnoredNote, isOwnerBlob, type Verdict } from '../lib/voiceCheck';
 import { monthStats } from '../lib/supportStats';
-import { shouldAutoStartMic, transcriptStandbyHint } from '../lib/handsFree';
+import { isListenRequest, shouldAutoStartMic, transcriptStandbyHint } from '../lib/handsFree';
 import { useSupporter } from '../lib/early';
 import { checkKey, saveKey } from '../lib/license';
 import { NeuralOrb } from '../lib/neuralOrb';
@@ -1477,6 +1477,30 @@ export function UltronPage() {
       void startMic();
     }
   };
+  // Opened (or called back) with #listen: listen now, and skip the wake word once,
+  // because pressing the key already said who it is for. Runs before hands-free below,
+  // so the two never open the microphone twice.
+  const summoningRef = useRef(false);
+  useEffect(() => {
+    const summon = () => {
+      if (!isListenRequest(window.location.hash) || onPhone() || tour !== null) return;
+      // Cleared so that a reload doesn't listen, and the next press changes the hash again.
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      awakeRef.current = Date.now() + FOLLOW_UP_MS;
+      setAwakeUntil(awakeRef.current);
+      if (phaseRef.current === 'thinking' || phaseRef.current === 'speaking') {
+        interrupt();
+        resume();
+      }
+      if (streamRef.current || summoningRef.current) return;
+      summoningRef.current = true;
+      autoListenAttemptedRef.current = true;
+      void startMic().finally(() => (summoningRef.current = false));
+    };
+    summon();
+    window.addEventListener('hashchange', summon);
+    return () => window.removeEventListener('hashchange', summon);
+  }, [interrupt, resume, startMic, tour]);
   useEffect(() => {
     if (!settings.autoListen) {
       autoListenAttemptedRef.current = false;

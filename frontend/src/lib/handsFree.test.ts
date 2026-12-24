@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { shouldAutoStartMic, transcriptStandbyHint } from './handsFree';
+import { isListenRequest, shouldAutoStartMic, transcriptStandbyHint } from './handsFree';
 
 describe('shouldAutoStartMic', () => {
   const ready = {
@@ -53,5 +53,13 @@ describe('transcriptStandbyHint', () => {
     const hint = transcriptStandbyHint(true, true);
     expect(hint).toContain('Hands-free is on');
     expect(hint).toContain('Ultron');
+  });
+});
+
+describe('isListenRequest', () => {
+  it('accepts only the exact #listen hash', () => {
+    expect(isListenRequest('#listen')).toBe(true);
+    expect(isListenRequest('')).toBe(false);
+    expect(isListenRequest('#listening')).toBe(false);
   });
 });
